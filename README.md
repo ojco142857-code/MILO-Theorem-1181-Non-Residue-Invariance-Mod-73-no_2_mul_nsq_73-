@@ -14,7 +14,7 @@
 
 Para todo $n \in \mathbb{Z}/73\mathbb{Z}$, si $n$ no es un cuadrado en $\mathbb{Z}/73\mathbb{Z}$, entonces $2n$ tampoco es un cuadrado en $\mathbb{Z}/73\mathbb{Z}$:
 
-$$\forall n \in \mathbb{Z}/73\mathbb{Z}, \quad \neg\operatorname{IsSquare}(n) \implies \neg\operatorname{IsSquare}(2n).$$
+$$\forall n \in \mathbb{Z}/73\mathbb{Z}, \quad \\neg\mathrm{IsSquare}(n) \implies \neg\mathrm{IsSquare}(2n).$$
 
 ### Motores estructurales certificados en este paquete
 
