@@ -1,0 +1,43 @@
+VERIFICACION FORMAL FINAL EN LEAN 4.36.0 + MATHLIB
+==================================================
+Teorema #1181 de MILO — no_2_mul_nsq_73 (Seccion 8.83)
+Autor: Guillermo Antonio Rojas Aviles (MILO, Honda, Tolima, Colombia)
+Fecha local (Honda, Tolima): 2026-12-22 13:10:00
+Toolchain: leanprover/lean4:v4.36.0
+Fuente en proyecto: FORMAL_N3/EscaleraSuperiorYMod289_61_8_83.lean (lineas 56-68)
+
+1. EJECUCION EN SERIE (LEAN_NUM_THREADS=1, -j 1)
+------------------------------------------------
+- Modulo 1: Teorema1181No2MulNsq73.lean -> EXIT_CODE_1: 0
+- Modulo 2: Teorema1181No2MulNsq73Verificado.lean -> EXIT_CODE_2: 0
+- Errores: 0 | Advertencias: 0 | sorry: 0 | sorryAx: 0 | native_decide: 0
+- Procesos Lean activos al cierre (LEAN_ACTIVOS): 0
+
+2. AXIOMAS CERTIFICADOS (#print axioms)
+---------------------------------------
+- CuadradosMagicos3x3.Nivel3.Seccion8_83.no_2_mul_nsq_73
+    [propext, Classical.choice, Quot.sound]
+- MILO.Teorema1181.orden_mersenne_y_raices_de_2_mod73
+    [propext, Classical.choice, Quot.sound]
+- MILO.Teorema1181.bicondicional_preservacion_cuadrados_mod73
+    [propext, Classical.choice, Quot.sound]
+- MILO.Teorema1181.generalizacion_campo_cuadrado_no_nulo
+    [propext, Classical.choice, Quot.sound]
+- MILO.Teorema1181.familia_primos_1mod8_escalera
+    [propext, Classical.choice, Quot.sound]
+- MILO.Teorema1181.puente_diofantino_N3_exclusion_73
+    [propext, Classical.choice, Quot.sound]
+- MILO.Teorema1181.necesidad_hipotesis_y_testigos_1181
+    [propext, Classical.choice, Quot.sound]
+- MILO.Teorema1181.teorema_1181_maestro
+    [propext, Classical.choice, Quot.sound]
+
+3. VERIFICACION INDEPENDIENTE EN SYMPY
+--------------------------------------
+- Script: PRUEBAS/verificar_teorema_1181_sympy.py (SymPy 1.14.0)
+- Resultado: ALL_OK (ord_73(2) == 9, 32^2 == 41^2 == 2 mod 73, preservacion en
+  los 73 residuos, primos {17,41,73,89,97,113}, cotas 56778956289 y 6308772921).
+
+4. ESTADO FINAL
+---------------
+CERTIFICADO INCONDICIONALMENTE EN LEAN 4.36.0 + MATHLIB (EXCLUSIVAMENTE AXIOMAS ESTANDAR).

@@ -1,0 +1,153 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcounter{tablacnt}
+\newcommand{\tablacaption}[1]{%
+  \refstepcounter{tablacnt}%
+  \par\smallskip\noindent{\small\textbf{Tabla \thetablacnt:} #1}\par\medskip}
+
+\newcounter{thm}[section]
+\renewcommand{\thethm}{\thesection.\arabic{thm}}
+\newenvironment{teorema}[1][]{\refstepcounter{thm}\par\medskip\noindent\textbf{Teorema \thethm}\ifx&#1&\else\ \textbf{(#1)}\fi.\ \itshape}{\par\medskip}
+\newenvironment{proposicion}[1][]{\refstepcounter{thm}\par\medskip\noindent\textbf{Proposici\'on \thethm}\ifx&#1&\else\ \textbf{(#1)}\fi.\ \itshape}{\par\medskip}
+\newenvironment{demostracion}{\par\noindent\textit{Demostraci\'on.}\ }{\hfill$\square$\par\medskip}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Invariancia de No-Residuaci\'on Cuadr\'atica bajo el Factor $2$ en $\mathbb{Z}/73\mathbb{Z}$ y Exclusi\'on del Primo de Escape $p = 73$ en $N_3$}\\[0.6em]
+{\large Teorema \#1181 del \'Indice Maestro de MILO (\path{no_2_mul_nsq_73})}\\[0.8em]
+{\normalsize Guillermo Antonio Rojas Avil\'es}\\
+{\small MILO, Honda, Tolima, Colombia \quad---\quad \url{https://cuadradosmagicos3x3.com/}}\\
+{\small 22 de diciembre de 2026}
+\end{center}
+
+\begin{abstract}
+En el marco del problema abierto de la existencia de un cuadrado m\'agico $3\times 3$ estrictamente positivo de nueve cuadrados perfectos distintos ($9/9$), y dentro de la escalera algebraica superior del nivel triprimo $N_3$ (Secci\'on 8.83, rama $c = 2$, $17 \mid m_G$), se presenta y certifica en Lean 4.36.0 + Mathlib el Teorema \#1181 (\path{no_2_mul_nsq_73}). El teorema prueba que en el cuerpo finito $\mathbb{Z}/73\mathbb{Z}$, si $n$ no es cuadrado, entonces $2n$ tampoco es cuadrado. A diferencia del caso $p = 61 \equiv 5 \pmod 8$, donde $2$ es ra\'iz primitiva e invierte el car\'acter cuadr\'atico, en $p = 73 \equiv 1 \pmod 8$ el n\'umero $2$ satisface el orden de Mersenne $\operatorname{ord}_{73}(2) = 9$ ($2^9 - 1 = 511 = 7\cdot 73$) y posee ra\'ices exactas $\pm 32 \equiv 32, 41 \pmod{73}$ ($32 = 2^5$), por lo que $n \mapsto 2n$ preserva la cuadraticidad en todo $\mathbb{Z}/73\mathbb{Z}$ (incluso en $n = 0$). Se formalizan cinco motores estructurales, incluido el puente diof\'antico sin hip\'otesis de coprimalidad sobre $G^2 + 8L_0^2 = 289N_*$ que excluye $73 \mid G$ e impulsa la cota inferior a $N_* \ge 56\,778\,956\,289$ en $m_0 = 9$.
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} cuadrados m\'agicos de cuadrados $3\times 3$, nivel triprimo $N_3$, residuaci\'on cuadr\'atica m\'odulo $73$, orden de Mersenne, escalera de primos de escape, verificaci\'on formal Lean 4.
+
+\section{Introducci\'on y alcance del resultado}
+
+El problema de los cuadrados m\'agicos de cuadrados $3\times 3$ pregunta si existen nueve enteros positivos distintos $z_1, \dots, z_9 \in \mathbb{Z}_{>0}$, primitivos, cuyos cuadrados $+z_i^2 > 0$ cumplan las ocho sumas m\'agicas iguales a $3E^2$. La bibliograf\'ia fundamental —Bremner~\cite{Bremner1999}, Cain~\cite{Cain2019}, Rome y Yamagishi~\cite{RomeYamagishi2021}, y Auel y Singer~\cite{AuelSinger2023}— sit\'ua el problema en la intersecci\'on entre curvas el\'ipticas, aritm\'etica diof\'antica y factorizaci\'on en $\mathbb{Z}[i]$.
+
+En el proyecto MILO, con los niveles $N_1$ ($\omega(E)=1$) y $N_2$ ($\omega(E)=2$) cerrados incondicionalmente, la Secci\'on 8.83 estudia la rama $c = 2$ con $17 \mid m_G$ del nivel triprimo $N_3$ mediante la ecuaci\'on
+\begin{equation}\label{eq:diof73}
+G^2 + 8L_0^2 = 289N_*, \qquad G = d' G_1.
+\end{equation}
+Tras descartar el quinto primo de escape $p = 61$ (Teorema \#1180), el siguiente primo en la escalera de $d'$ es $p = 73 \equiv 1 \pmod 8$. Cuando $73 \mid G$, la reducci\'on de \eqref{eq:diof73} m\'odulo $73$ obliga a que $2N_* = (4L_0/17)^2$ sea cuadrado en $\mathbb{Z}/73\mathbb{Z}$. El criterio que bloquea $73 \mid G$ es el siguiente teorema.
+
+\begin{teorema}[Teorema \#1181 de MILO --- \path{no_2_mul_nsq_73}]\label{thm:1181}
+Para todo $n \in \mathbb{Z}/73\mathbb{Z}$, si $n$ no es un cuadrado en $\mathbb{Z}/73\mathbb{Z}$, entonces $2n$ tampoco es un cuadrado en $\mathbb{Z}/73\mathbb{Z}$.
+\end{teorema}
+
+Este paquete certifica adem\'as cinco motores estructurales complementarios: (i) el orden de Mersenne $\operatorname{ord}_{73}(2) = 9$ y la clasificaci\'on completa de las ra\'ices de $2$ en $\mathbb{Z}/73\mathbb{Z}$ ($r^2 = 2 \iff r \in \{32, 41\}$); (ii) la equivalencia bicondicional global $\operatorname{IsSquare}(2n) \iff \operatorname{IsSquare}(n)$ v\'alida para todo $n \in \mathbb{Z}/73\mathbb{Z}$ sin excluir $n = 0$; (iii) la generalizaci\'on universal a cualquier cuerpo conmutativo $K$ con $c = r^2 \neq 0$ y su instanciaci\'on en los primos $p \in \{17, 41, 73, 89, 97, 113\}$ ($p \equiv 1 \pmod 8$); (iv) el puente diof\'antico directo sobre \eqref{eq:diof73} que excluye $73 \mid G$ bajo $\neg\operatorname{IsSquare}(N_* \bmod 73)$ sin requerir siquiera $\gcd(G, N_*) = 1$; y (v) los testigos de necesidad de hip\'otesis.
+
+\medskip\noindent\textbf{Delimitaci\'on honesta del alcance.} El Teorema~\ref{thm:1181} certifica incondicionalmente la invariancia de la no-cuadraticidad bajo el factor $2$ en $\mathbb{Z}/73\mathbb{Z}$ y, v\'ia su puente diof\'antico, excluye $73 \mid G$ en la rama $c = 2$ ($17 \mid m_G$) cuando $N_*$ es no residuo cuadr\'atico m\'odulo $73$ (impulsando $d' \ge 97$ y $N_* \ge 56\,778\,956\,289$ en $m_0 = 9$). Este resultado no cierra por s\'i solo todo el nivel triprimo $N_3$ ni resuelve el problema global $9/9$ para centros con $\omega(E) \ge 4$.
+
+\section{Orden de Mersenne y preservaci\'on global en $\mathbb{Z}/73\mathbb{Z}$}
+
+A diferencia de $\mathbb{Z}/61\mathbb{Z}$ (donde $2$ genera todo el grupo multiplicativo de orden $60$), en $\mathbb{Z}/73\mathbb{Z}$ el elemento $2$ tiene un orden multiplicativo extraordinariamente peque\~no debido a la factorizaci\'on del n\'umero de Mersenne $2^9 - 1 = 511 = 7 \cdot 73$.
+
+\begin{proposicion}[Motores 1 y 2 --- \path{orden_mersenne_y_raices_de_2_mod73} y \path{bicondicional_preservacion_cuadrados_mod73}]\label{prop:m12}
+En el cuerpo finito $\mathbb{F}_{73} = \mathbb{Z}/73\mathbb{Z}$ se satisfacen:
+\begin{enumerate}
+\item $2^9 = 1$, $2^3 = 8 \neq 1$ (luego $\operatorname{ord}_{73}(2) = 9$), $2^5 = 32$, $32^2 = 2$, $41^2 = 2$, y para todo $r \in \mathbb{F}_{73}$ se cumple $r^2 = 2 \iff r = 32 \vee r = 41$.
+\item Para todo $n \in \mathbb{F}_{73}$ (incluido $n = 0$), $\operatorname{IsSquare}(2n) \iff \operatorname{IsSquare}(n)$.
+\end{enumerate}
+\end{proposicion}
+
+\begin{demostracion}
+Como $2^9 = 512 = 7\cdot 73 + 1 \equiv 1 \pmod{73}$ y $2^3 = 8 \not\equiv 1 \pmod{73}$, el orden de $2$ en $\mathbb{F}_{73}^\times$ es exactamente $9$. Elevando $2^5 = 32$ al cuadrado obtenemos $32^2 = 2^{10} = 2^9 \cdot 2 \equiv 2 \pmod{73}$; su opuesto $-32 \equiv 41 \pmod{73}$ tambi\'en satisface $41^2 = 1681 = 23\cdot 73 + 2 \equiv 2 \pmod{73}$. En el cuerpo $\mathbb{F}_{73}$, la ecuaci\'on $r^2 = 2$ equivale a $(r - 32)(r + 32) = 0$, luego $r = 32$ o $r = -32 = 41$.
+
+Si $2n = y^2$, entonces $n = (y \cdot 32^{-1})^2$, probando el Teorema~\ref{thm:1181} por contraposici\'on; rec\'iprocamente, si $n = x^2$, entonces $2n = (32x)^2$. Ambas implicaciones valen tambi\'en para $n = 0$.
+\end{demostracion}
+
+\section{Generalizaci\'on a cuerpos y puente diof\'antico en $N_3$}
+
+El mecanismo de divisi\'on por una ra\'iz no nula $r$ de $c$ es universal en todo cuerpo conmutativo $K$.
+
+\begin{proposicion}[Motor 3 --- \path{generalizacion_campo_cuadrado_no_nulo} y \path{familia_primos_1mod8_escalera}]\label{prop:m3}
+Sea $K$ un cuerpo conmutativo y sean $c, r \in K$ tales que $r^2 = c$ y $r \neq 0$. Entonces para todo $n \in K$ se verifica $\operatorname{IsSquare}(cn) \iff \operatorname{IsSquare}(n)$. En particular, para todo primo $p \in \{17, 41, 73, 89, 97, 113\}$ ($p \equiv 1 \pmod 8$), la multiplicaci\'on por $2$ en $\mathbb{Z}/p\mathbb{Z}$ preserva los no cuadrados.
+\end{proposicion}
+
+\begin{proposicion}[Motor 4 --- \path{puente_diofantino_N3_exclusion_73}]\label{prop:m4}
+Sean $G, L_0, N_* \in \mathbb{N}$ tales que $G^2 + 8L_0^2 = 289N_*$. Si $\neg\operatorname{IsSquare}(N_* : \mathbb{Z}/73\mathbb{Z})$, entonces $73 \nmid G$ (sin necesidad de suponer $\gcd(G, N_*) = 1$).
+\end{proposicion}
+
+\begin{demostracion}
+Si $73 \mid G$, proyectando $G^2 + 8L_0^2 = 289N_*$ a $\mathbb{Z}/73\mathbb{Z}$ y usando $17 \not\equiv 0 \pmod{73}$ y $289 = 17^2$, se obtiene $8L_0^2 = 17^2 N_*$, luego $2N_* = (4L_0/17)^2$. Esto contradice el Teorema~\ref{thm:1181} bajo $\neg\operatorname{IsSquare}(N_* : \mathbb{Z}/73\mathbb{Z})$. Obs\'ervese que no hace falta pedir $\gcd(G, N_*) = 1$, pues $0 = 0^2$ es cuadrado en $\mathbb{Z}/73\mathbb{Z}$ y por tanto $\neg\operatorname{IsSquare}(N_*)$ ya excluye $73 \mid N_*$.
+\end{demostracion}
+
+Al excluir $73 \mid G$ en la escalera de la Secci\'on 8.83 (junto con $5, 29, 37, 41, 61 \nmid G$), el divisor $d'$ salta a $d' \ge 97$. Con $G_1 \ge 41\,761$, se obtiene $G = d' G_1 \ge 97\cdot 41\,761 = 4\,050\,817$, impulsando la cota inferior a $N_* \ge \lceil 4\,050\,817^2 / 289 \rceil = 56\,778\,956\,289$ en $m_0 = 9$ y $N_* \ge 6\,308\,772\,921$ en $m_0 = 1$.
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{|c|c|c|c|p{5.8cm}|}
+\hline
+\textbf{Primo $p$} & \textbf{$p \bmod 8$} & \textbf{Ra\'ices de $2 \bmod p$} & \textbf{$r^2 \bmod p$} & \textbf{Papel en la escalera de $N_3$ ($c=2$)} \\
+\hline
+$17$ & $1$ & $\pm 6 \equiv 6, 11$ & $36 \equiv 2$ & Base del bloque $17 \mid m_G$. \\
+$41$ & $1$ & $\pm 17 \equiv 17, 24$ & $289 \equiv 2$ & Cuarto primo de escape (Secci\'on 8.82). \\
+$73$ & $1$ & $\pm 32 \equiv 32, 41$ & $1024 \equiv 2$ & Teorema \#1181 ($\operatorname{ord}_{73}(2)=9$, $d' \ge 97$). \\
+$89$ & $1$ & $\pm 25 \equiv 25, 64$ & $625 \equiv 2$ & Primo $1 \bmod 8$ intermedio ($89 \equiv 4 \bmod 17$). \\
+$97$ & $1$ & $\pm 14 \equiv 14, 83$ & $196 \equiv 2$ & Siguiente escal\'on tras $73$ ($d' \ge 109$). \\
+$113$ & $1$ & $\pm 51 \equiv 51, 62$ & $2601 \equiv 2$ & Tope de la escalera de la Secci\'on 8.83. \\
+\hline
+\end{tabular}
+\tablacaption{Ra\'ices cuadradas exactas de $2$ en los primos $p \equiv 1 \pmod 8$ de la escalera de $N_3$.}
+\end{center}
+
+\section{Necesidad de hip\'otesis y verificaci\'on formal en Lean 4.36.0}
+
+El Motor 5 (\path{necesidad_hipotesis_y_testigos_1181}) certifica los cuatro testigos exactos de necesidad: (a) omitiendo $\neg\operatorname{IsSquare}(n)$ en $\mathbb{Z}/73\mathbb{Z}$, tanto $n = 0$ ($2\cdot 0 = 0^2$) como $n = 1$ ($2\cdot 1 = 32^2$) producen cuadrados; y (b) sustituyendo $p \equiv 1 \pmod 8$ por $p \in \{61, 109\}$ ($p \equiv 5 \pmod 8$), el no cuadrado $n = 2$ cumple $2\cdot 2 = 2^2$.
+
+La compilaci\'on en serie en Lean 4.36.0 + Mathlib (\path{LEAN_NUM_THREADS=1}, \path{-j 1}, \path{LEAN_ACTIVOS: 0}) produjo \path{EXIT_CODE_1 = 0} y \path{EXIT_CODE_2 = 0}, con cero errores, cero advertencias, cero \path{sorry}, cero \path{sorryAx}, sin \path{native_decide} y solo axiomas est\'andar. La verificaci\'on independiente en SymPy 1.14.0 (\path{PRUEBAS/verificar_teorema_1181_sympy.py}) devolvi\'o \path{ALL_OK}.
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|p{5.5cm}|p{5.7cm}|p{3.8cm}|}
+\hline
+\textbf{Declaraci\'on Lean 4} & \textbf{Contenido matem\'atico certificado} & \textbf{Axiomas (\path{#print axioms})} \\
+\hline
+\path{no_2_mul_nsq_73} & Teorema \#1181 oficial en $\mathbb{Z}/73\mathbb{Z}$. & \path{propext, Classical.choice, Quot.sound} \\
+\path{orden_mersenne_y_raices_de_2_mod73} & Motor 1: $\operatorname{ord}_{73}(2)=9$ y $r \in \{32,41\}$. & \path{propext, Classical.choice, Quot.sound} \\
+\path{bicondicional_preservacion_cuadrados_mod73} & Motor 2: $\operatorname{IsSquare}(2n) \iff \operatorname{IsSquare}(n)$. & \path{propext, Classical.choice, Quot.sound} \\
+\path{generalizacion_campo_cuadrado_no_nulo} & Motor 3a: generalizaci\'on a cuerpos $K$. & \path{propext, Classical.choice, Quot.sound} \\
+\path{familia_primos_1mod8_escalera} & Motor 3b: primos $\{17,41,73,89,97,113\}$. & \path{propext, Classical.choice, Quot.sound} \\
+\path{puente_diofantino_N3_exclusion_73} & Motor 4: exclusi\'on $73 \nmid G$ sin coprimalidad. & \path{propext, Classical.choice, Quot.sound} \\
+\path{necesidad_hipotesis_y_testigos_1181} & Motor 5: testigos $0, 1$ y $p = 61, 109$. & \path{propext, Classical.choice, Quot.sound} \\
+\path{teorema_1181_maestro} & S\'intesis unificada del paquete \#1181. & \path{propext, Classical.choice, Quot.sound} \\
+\hline
+\end{tabular}
+\tablacaption{Correspondencia formal y axiomas certificados en Lean 4.36.0 + Mathlib para el Teorema \#1181.}
+\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{Bremner1999} A. Bremner, \textit{On squares of squares}, Acta Arithmetica \textbf{88} (1999), 289--297.
+\bibitem{Cain2019} A. J. Cain, \textit{Nine Squares: A Survey of the $3\times 3$ Magic Square of Squares Problem}, manuscrito de revisi\'on, 2019.
+\bibitem{RomeYamagishi2021} N. Rome y S. Yamagishi, \textit{On the existence of magic squares of squares}, arXiv:2109.13946, 2021.
+\bibitem{AuelSinger2023} A. Auel y M. Singer, \textit{Rational points on magic squares of squares}, manuscrito, 2023.
+\bibitem{MILOFuente} Proyecto MILO, \textit{M\'odulo formal \path{FORMAL_N3/EscaleraSuperiorYMod289_61_8_83.lean}}, l\'ineas 56--68 (Secci\'on 8.83), 2026.
+\bibitem{MILODemo1181} G. A. Rojas Avil\'es, \textit{Demostraci\'on completa del Teorema \#1181 de MILO (\path{Demostracion_Completa_Teorema_1181.pdf})}, paquete adjunto, 2026.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,206 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcounter{tablacnt}
+\newcommand{\tablacaption}[1]{%
+  \refstepcounter{tablacnt}%
+  \par\smallskip\noindent{\small\textbf{Tabla \thetablacnt:} #1}\par\medskip}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Demostraci\'on Completa y Autocontenida del Teorema \#1181 de MILO}\\[0.5em]
+{\large Invariancia de No-Residuaci\'on Cuadr\'atica bajo el Factor $2$ en $\mathbb{Z}/73\mathbb{Z}$ y Exclusi\'on de $73 \mid G$ en $N_3$}\\[0.5em]
+{\normalsize Identificador Lean 4: \path{no_2_mul_nsq_73}}\\[0.7em]
+{\normalsize Guillermo Antonio Rojas Avil\'es}\\
+{\small MILO, Honda, Tolima, Colombia \quad---\quad \url{https://cuadradosmagicos3x3.com/}}\\
+{\small 22 de diciembre de 2026}
+\end{center}
+
+\section{Introducci\'on y alcance del resultado}
+
+Este documento expone paso a paso, de manera autocontenida y sin omisiones, la demostraci\'on completa del Teorema \#1181 del \'Indice Maestro de MILO (\path{no_2_mul_nsq_73}, Secci\'on 8.83) junto con sus cinco motores estructurales. En el problema $9/9$ estrictamente positivo (nueve enteros positivos distintos $z_i \in \mathbb{Z}_{>0}$, primitivos, cuyos cuadrados $+z_i^2 > 0$ cumplen las ocho sumas m\'agicas iguales a $3E^2$), y tras el cierre de los niveles $N_1$ ($\omega(E)=1$) y $N_2$ ($\omega(E)=2$), la Secci\'on 8.83 estudia la rama $c = 2$ del nivel triprimo $N_3$ con $17 \mid m_G$ mediante
+\[
+G^2 + 8L_0^2 = 289N_*, \qquad G = d' G_1.
+\]
+Descartado $p = 61$ por el Teorema \#1180, el escal\'on siguiente de la escalera de $d'$ es $p = 73 \equiv 1 \pmod 8$, donde $2$ s\'i es cuadrado m\'odulo $73$. El Teorema \#1181 formaliza la obstrucci\'on correspondiente que bloquea $73 \mid G$ cuando $N_*$ es no residuo cuadr\'atico m\'odulo $73$.
+
+\medskip\noindent\textbf{Enunciado completo del Teorema \#1181 (\path{no_2_mul_nsq_73}).}
+\textit{Sea $n \in \mathbb{Z}/73\mathbb{Z}$. Si $\neg\operatorname{IsSquare}(n)$ (no existe $x \in \mathbb{Z}/73\mathbb{Z}$ con $n = x^2$), entonces $\neg\operatorname{IsSquare}(2n)$ (no existe $y \in \mathbb{Z}/73\mathbb{Z}$ con $2n = y^2$).}
+
+\medskip\noindent\textbf{Motores estructurales desarrollados en esta demostraci\'on:}
+\begin{itemize}
+\item \textbf{Motor 1 (\path{orden_mersenne_y_raices_de_2_mod73}):} orden de Mersenne $\operatorname{ord}_{73}(2) = 9$, identidad $2^5 = 32$ y clasificaci\'on completa $r^2 = 2 \iff r \in \{32, 41\}$ en $\mathbb{Z}/73\mathbb{Z}$.
+\item \textbf{Motor 2 (\path{bicondicional_preservacion_cuadrados_mod73}):} equivalencia global $\operatorname{IsSquare}(2n) \iff \operatorname{IsSquare}(n)$ v\'alida para todo $n \in \mathbb{Z}/73\mathbb{Z}$ (incluido $n = 0$).
+\item \textbf{Motor 3 (\path{generalizacion_campo_cuadrado_no_nulo} y \path{familia_primos_1mod8_escalera}):} extensi\'on a cualquier cuerpo conmutativo $K$ con $c = r^2 \neq 0$, e instanciaci\'on en los primos $p \in \{17, 41, 73, 89, 97, 113\}$ ($p \equiv 1 \pmod 8$).
+\item \textbf{Motor 4 (\path{puente_diofantino_N3_exclusion_73}):} deducci\'on de $73 \nmid G$ en $G^2 + 8L_0^2 = 289N_*$ bajo $\neg\operatorname{IsSquare}(N_* \bmod 73)$ sin requerir coprimalidad $\gcd(G, N_*) = 1$, con su impacto sobre $N_* \ge 56\,778\,956\,289$.
+\item \textbf{Motor 5 (\path{necesidad_hipotesis_y_testigos_1181}):} testigos exactos en $n = 0, 1 \in \mathbb{Z}/73\mathbb{Z}$ y en $p = 61, 109$ ($p \equiv 5 \pmod 8$).
+\end{itemize}
+
+\medskip\noindent\textbf{Delimitaci\'on honesta del alcance.} El Teorema \#1181 cierra incondicionalmente la invariancia de los no cuadrados bajo el factor $2$ en $\mathbb{Z}/73\mathbb{Z}$ y excluye $73 \mid G$ en el sector $\neg\operatorname{IsSquare}(N_* \bmod 73)$ de la rama $c = 2$ ($17 \mid m_G$) de $N_3$. No cierra por s\'i solo todo el nivel triprimo $N_3$ ni resuelve el problema global $9/9$ para centros con $\omega(E) \ge 4$.
+
+\section{Paso 1: Demostraci\'on exacta del Teorema \#1181}
+
+Como $73$ es primo ($73 > 1$ y ninguno de $2, 3, 5, 7 \le \sqrt{73}$ divide a $73$), $\mathbb{F}_{73} = \mathbb{Z}/73\mathbb{Z}$ es un cuerpo finito.
+\begin{enumerate}
+\item \textbf{Ra\'iz expl\'icita de $2$ en $\mathbb{F}_{73}$:} en aritm\'etica entera exacta,
+\[
+32^2 = 1024 = 14 \cdot 73 + 2 \equiv 2 \pmod{73}.
+\]
+Adem\'as $32 \not\equiv 0 \pmod{73}$ y $2 \not\equiv 0 \pmod{73}$, de modo que $32$ y $2$ son invertibles en $\mathbb{F}_{73}$.
+\item \textbf{Reducci\'on por contradicci\'on:} supongamos que $n \in \mathbb{F}_{73}$ satisface $\neg\operatorname{IsSquare}(n)$ y, por reducci\'on al absurdo, que $\operatorname{IsSquare}(2n)$. Entonces existe $y \in \mathbb{F}_{73}$ tal que $2n = y^2$.
+\item \textbf{Construcci\'on expl\'icita de la ra\'iz de $n$:} definimos $x = y \cdot 32^{-1} \in \mathbb{F}_{73}$. Calculando su cuadrado:
+\[
+x^2 = (y \cdot 32^{-1})(y \cdot 32^{-1}) = y^2 \cdot (32^2)^{-1} = (2n) \cdot 2^{-1} = n.
+\]
+Esto certifica $\operatorname{IsSquare}(n)$, contradiciendo la hip\'otesis $\neg\operatorname{IsSquare}(n)$. Por tanto $\neg\operatorname{IsSquare}(2n)$.
+\end{enumerate}
+
+\section{Paso 2: Orden de Mersenne $\operatorname{ord}_{73}(2) = 9$ y preservaci\'on global (Motores 1 y 2)}
+
+El origen estructural de la ra\'iz $32$ no es accidental, sino una consecuencia directa de la factorizaci\'on del noveno n\'umero de Mersenne $M_9 = 2^9 - 1 = 511 = 7 \cdot 73$:
+\begin{align*}
+2^0 &= 1, \quad 2^1 = 2, \quad 2^2 = 4, \quad 2^3 = 8 \not\equiv 1 \pmod{73}, \\
+2^4 &= 16, \quad 2^5 = 32, \quad 2^6 = 64 \equiv -9 \pmod{73}, \\
+2^7 &= 128 \equiv 55 \pmod{73}, \quad 2^8 = 256 \equiv 37 \pmod{73}, \\
+2^9 &= 512 = 7\cdot 73 + 1 \equiv 1 \pmod{73}.
+\end{align*}
+Como $2^9 \equiv 1 \pmod{73}$, el orden $d = \operatorname{ord}_{73}(2)$ divide a $9 = 3^2$; como $2^3 = 8 \not\equiv 1 \pmod{73}$, necesariamente $d = 9$. El subgrupo c\'iclico generado por $2$ es
+\[
+H = \langle 2 \rangle = \{1, 2, 4, 8, 16, 32, 64, 55, 37\} \subset (\mathbb{Z}/73\mathbb{Z})^\times,
+\]
+de orden impar $|H| = 9$, el cual est\'a completamente contenido en el subgrupo $Q_{73} = (\mathbb{Z}/73\mathbb{Z})^{\times 2}$ de los $36$ residuos cuadr\'aticos no nulos (con \'indice $[Q_{73} : H] = 36 / 9 = 4$). Ahora bien, como el orden $9$ es impar, se obtiene inmediatamente una ra\'iz cuadrada de $2$ dentro del propio subgrupo $H = \langle 2 \rangle$:
+\[
+(2^5)^2 = 2^{10} = 2^9 \cdot 2 \equiv 1 \cdot 2 = 2 \pmod{73}.
+\]
+De aqu\'i resulta $r_1 = 2^5 = 32$ y su opuesto $r_2 = -32 \equiv 41 \pmod{73}$ ($41^2 = 1681 = 23\cdot 73 + 2$). Si cualquier $r \in \mathbb{F}_{73}$ cumple $r^2 = 2$, entonces $(r - 32)(r + 32) = r^2 - 32^2 = 2 - 2 = 0$; al ser $\mathbb{F}_{73}$ un cuerpo (dominio \'integro), $r = 32$ o $r = -32 = 41$. Esto completa el Motor 1 (\path{orden_mersenne_y_raices_de_2_mod73}).
+
+Para el Motor 2 (\path{bicondicional_preservacion_cuadrados_mod73}), la direcci\'on $\operatorname{IsSquare}(2n) \Rightarrow \operatorname{IsSquare}(n)$ es la contrapositiva exacta del Teorema \#1181, mientras que si $n = x^2$ entonces $2n = 32^2 x^2 = (32x)^2$, probando $\operatorname{IsSquare}(2n) \iff \operatorname{IsSquare}(n)$ para los $73$ elementos de $\mathbb{Z}/73\mathbb{Z}$ (los $37$ cuadrados, incluido $0$, permanecen en los $37$ cuadrados, y los $36$ no cuadrados permanecen en los $36$ no cuadrados). Geom\'etricamente, multiplicar por $2$ act\'ua como una permutaci\'on de orden $9$ dentro de cada una de las cuatro clases laterales de $H$ en $Q_{73}$ y dentro de cada una de las cuatro clases laterales de $H$ en el conjunto de los $36$ no residuos cuadr\'aticos, fijando adem\'as $0$.
+
+\section{Paso 3: Generalizaci\'on a cuerpos y familia $p \equiv 1 \pmod 8$ (Motor 3)}
+
+Sea $K$ un cuerpo conmutativo cualquiera y sean $c, r \in K$ con $r^2 = c$ y $r \neq 0$. Para todo $n \in K$:
+\begin{itemize}
+\item Si $cn = y^2$, entonces $(y/r)^2 = y^2/r^2 = (cn)/c = n$, luego $\operatorname{IsSquare}(n)$.
+\item Si $n = x^2$, entonces $(rx)^2 = r^2 x^2 = cn$, luego $\operatorname{IsSquare}(cn)$.
+\end{itemize}
+As\'i $\operatorname{IsSquare}(cn) \iff \operatorname{IsSquare}(n)$ en todo cuerpo $K$ (\path{generalizacion_campo_cuadrado_no_nulo}). Para los primos $p \equiv 1 \pmod 8$ de la escalera de las Secciones 8.82--8.83, la segunda ley suplementaria garantiza $(2/p) = +1$, dando las ra\'ices exactas verificadas en Lean 4 y SymPy:
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|c|c|c|c|p{4.8cm}|}
+\hline
+\textbf{Primo $p$} & \textbf{Ra\'iz $r$} & \textbf{Identidad exacta $r^2 = kp + 2$} & \textbf{$p - r$} & \textbf{Invariancia bajo $n \mapsto 2n$} \\
+\hline
+$17$ & $6$ & $6^2 = 36 = 2\cdot 17 + 2$ & $11$ & Certificada en Motor 3. \\
+$41$ & $17$ & $17^2 = 289 = 7\cdot 41 + 2$ & $24$ & Certificada en Motor 3. \\
+$73$ & $32$ & $32^2 = 1024 = 14\cdot 73 + 2$ & $41$ & Teorema \#1181 oficial. \\
+$89$ & $25$ & $25^2 = 625 = 7\cdot 89 + 2$ & $64$ & Certificada en Motor 3. \\
+$97$ & $14$ & $14^2 = 196 = 2\cdot 97 + 2$ & $83$ & Certificada en Motor 3. \\
+$113$ & $51$ & $51^2 = 2601 = 23\cdot 113 + 2$ & $62$ & Certificada en Motor 3. \\
+\hline
+\end{tabular}
+\tablacaption{Instanciaci\'on exacta de Motor 3 en los seis primos $p \equiv 1 \pmod 8$ de la escalera.}
+\end{center}
+
+\section{Paso 4: Puente diof\'antico en $N_3$ y necesidad de hip\'otesis (Motores 4 y 5)}
+
+Demostramos ahora el Motor 4 (\path{puente_diofantino_N3_exclusion_73}): si $G, L_0, N_* \in \mathbb{N}$ cumplen $G^2 + 8L_0^2 = 289N_*$ y $\neg\operatorname{IsSquare}(N_* : \mathbb{Z}/73\mathbb{Z})$, entonces $73 \nmid G$.
+\begin{enumerate}
+\item Supongamos que $73 \mid G$. Reduciendo $G^2 + 8L_0^2 = 289N_*$ m\'odulo $73$, queda $8L_0^2 = 17^2 N_*$ en $\mathbb{Z}/73\mathbb{Z}$.
+\item Como $17 \not\equiv 0 \pmod{73}$, multiplicando por $2 \cdot (17^{-1})^2$ se obtiene
+\[
+2N_* = \frac{16L_0^2}{17^2} = \left(\frac{4L_0}{17}\right)^2 \quad \text{en } \mathbb{Z}/73\mathbb{Z},
+\]
+es decir, $\operatorname{IsSquare}(2N_* : \mathbb{Z}/73\mathbb{Z})$.
+\item Por el Teorema \#1181, esto contradice $\neg\operatorname{IsSquare}(N_* : \mathbb{Z}/73\mathbb{Z})$. En consecuencia $73 \nmid G$.
+\end{enumerate}
+N\'otese la mejora estructural respecto al caso $p = 61$: aqu\'i no hace falta imponer $\gcd(G, N_*) = 1$, porque si $73 \mid N_*$ entonces $(N_* : \mathbb{Z}/73\mathbb{Z}) = 0 = 0^2$ ser\'ia cuadrado, contradiciendo ya la hip\'otesis $\neg\operatorname{IsSquare}(N_*)$.
+
+En la escalera de la Secci\'on 8.83, al quedar excluidos $\{5, 29, 37, 41, 61, 73\}$, el teorema \path{escalera_d_prima_61_a_113} fuerza $d' \ge 97$. Con $G_1 \ge 41\,761$, resulta $G = d' G_1 \ge 97 \cdot 41\,761 = 4\,050\,817$, y por consiguiente $G^2 \ge 16\,409\,118\,367\,489$, lo cual implica
+\begin{align*}
+N_* &\ge \left\lceil \frac{4\,050\,817^2}{289} \right\rceil = 56\,778\,956\,289 \qquad (m_0 = 9), \\
+N_* &\ge \left\lceil \frac{4\,050\,817^2}{2601} \right\rceil = 6\,308\,772\,921 \qquad (m_0 = 1).
+\end{align*}
+Esta dualidad explica la arquitectura completa de la Secci\'on 8.83: los primos $p \equiv 5 \pmod 8$ ($p = 61, 109$) excluyen $p \mid G$ cuando $N_*$ es residuo cuadr\'atico no nulo m\'odulo $p$ (requiriendo $\gcd(G, N_*) = 1$), mientras que los primos $p \equiv 1 \pmod 8$ ($p = 73, 97$) excluyen $p \mid G$ cuando $N_*$ es no residuo cuadr\'atico m\'odulo $p$ (sin necesidad de coprimalidad expl\'icita). La Tabla 2 resume la cascada completa de cotas inferiores sobre $N_*$ en la Secci\'on 8.83 y ubica con exactitud el salto producido por el Teorema \#1181:
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+\textbf{Primo excluido} & \textbf{Condici\'on sobre $N_*$} & \textbf{Cota de $d'$} & \textbf{Cota $N_*$ ($m_0 = 9$)} & \textbf{Cota $N_*$ ($m_0 = 1$)} \\
+\hline
+$p = 61$ (\#1180) & $\operatorname{IsSquare}(N_* \bmod 61)$ & $d' \ge 73$ & $32\,158\,046\,346$ & $3\,573\,116\,261$ \\
+$p = 73$ (\#1181) & $\neg\operatorname{IsSquare}(N_* \bmod 73)$ & $d' \ge 97$ & $56\,778\,956\,289$ & $6\,308\,772\,921$ \\
+$p = 97$ & $\neg\operatorname{IsSquare}(N_* \bmod 97)$ & $d' \ge 109$ & $71\,696\,331\,138$ & $7\,966\,259\,016$ \\
+$p = 109$ & $\operatorname{IsSquare}(N_* \bmod 109)$ & $d' \ge 113$ & $77\,054\,999\,772$ & $8\,561\,666\,642$ \\
+\hline
+\end{tabular}
+\tablacaption{Cascada de saltos algebraicos en la Secci\'on 8.83 ($G_1 \ge 41\,761$) y ubicaci\'on del Teorema \#1181.}
+\end{center}
+
+Finalmente, el Motor 5 (\path{necesidad_hipotesis_y_testigos_1181}) certifica la necesidad de las hip\'otesis mediante cuatro testigos exactos resumidos en la Tabla 3:
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|l|c|p{6.5cm}|}
+\hline
+\textbf{Hip\'otesis relajada} & \textbf{Testigo exacto} & \textbf{Verificaci\'on aritm\'etica exacta} \\
+\hline
+Sin $\neg\operatorname{IsSquare}(n)$ en $\mathbb{Z}/73\mathbb{Z}$ & $n = 0$ & $0 = 0^2$ y $2\cdot 0 = 0^2$ (cuadrado trivial). \\
+Sin $\neg\operatorname{IsSquare}(n)$ en $\mathbb{Z}/73\mathbb{Z}$ & $n = 1$ & $1 = 1^2$ y $2\cdot 1 = 32^2 \pmod{73}$ ($1024 = 14\cdot 73 + 2$). \\
+Sin $p \equiv 1 \pmod 8$ ($p = 61$) & $n = 2 \in \mathbb{Z}/61\mathbb{Z}$ & $2^{30} \equiv -1$ ($\neg\operatorname{IsSquare}(2)$), pero $2\cdot 2 = 2^2$. \\
+Sin $p \equiv 1 \pmod 8$ ($p = 109$) & $n = 2 \in \mathbb{Z}/109\mathbb{Z}$ & $2^{54} \equiv -1$ ($\neg\operatorname{IsSquare}(2)$), pero $2\cdot 2 = 2^2$. \\
+\hline
+\end{tabular}
+\tablacaption{Testigos exactos de necesidad de hip\'otesis certificados en Motor 5.}
+\end{center}
+
+\section{Paso 5: Correspondencia formal en Lean 4.36.0 y alcance honesto}
+
+El paquete consta de dos m\'odulos Lean 4.36.0 + Mathlib compilados en serie (\path{LEAN_NUM_THREADS=1}, \path{-j 1}, \path{LEAN_ACTIVOS: 0}):
+\begin{itemize}
+\item \path{Teorema1181No2MulNsq73.lean}: extracto fiel y autocontenido de \path{no_2_mul_nsq_73} desde \path{FORMAL_N3/EscaleraSuperiorYMod289_61_8_83.lean} (l\'ineas 56--68), con \path{EXIT_CODE_1 = 0}.
+\item \path{Teorema1181No2MulNsq73Verificado.lean}: importa el extracto y certifica los Motores 1--5 y \path{teorema_1181_maestro}, con \path{EXIT_CODE_2 = 0}.
+\end{itemize}
+El script independiente \path{PRUEBAS/verificar_teorema_1181_sympy.py} (SymPy 1.14.0) devolvi\'o \path{ALL_OK} para el orden de Mersenne $\operatorname{ord}_{73}(2) = 9$, los $73$ elementos de $\mathbb{Z}/73\mathbb{Z}$, los seis primos $p \equiv 1 \pmod 8$ y las cotas exactas $56\,778\,956\,289$ y $6\,308\,772\,921$.
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|p{5.5cm}|p{5.7cm}|p{3.8cm}|}
+\hline
+\textbf{Declaraci\'on Lean 4} & \textbf{Papel en la demostraci\'on} & \textbf{Axiomas (\path{#print axioms})} \\
+\hline
+\path{no_2_mul_nsq_73} & Teorema \#1181 oficial (Paso 1). & \path{propext, Classical.choice, Quot.sound} \\
+\path{orden_mersenne_y_raices_de_2_mod73} & Motor 1: $\operatorname{ord}_{73}(2)=9$ y $\{32,41\}$ (Paso 2). & \path{propext, Classical.choice, Quot.sound} \\
+\path{bicondicional_preservacion_cuadrados_mod73} & Motor 2: equivalencia global (Paso 2). & \path{propext, Classical.choice, Quot.sound} \\
+\path{generalizacion_campo_cuadrado_no_nulo} & Motor 3a: cuerpos conmutativos $K$ (Paso 3). & \path{propext, Classical.choice, Quot.sound} \\
+\path{familia_primos_1mod8_escalera} & Motor 3b: seis primos $1 \bmod 8$ (Paso 3). & \path{propext, Classical.choice, Quot.sound} \\
+\path{puente_diofantino_N3_exclusion_73} & Motor 4: $73 \nmid G$ sin coprimalidad (Paso 4). & \path{propext, Classical.choice, Quot.sound} \\
+\path{necesidad_hipotesis_y_testigos_1181} & Motor 5: testigos $0, 1, 61, 109$ (Paso 4). & \path{propext, Classical.choice, Quot.sound} \\
+\path{teorema_1181_maestro} & S\'intesis unificada del paquete (Pasos 1--4). & \path{propext, Classical.choice, Quot.sound} \\
+\hline
+\end{tabular}
+\tablacaption{Resumen de declaraciones certificadas y axiomas en Lean 4.36.0 + Mathlib.}
+\end{center}
+
+\medskip\noindent\textbf{Cierre de alcance honesto.} Todas las declaraciones compiladas exhiben \path{0 sorry}, \path{0 sorryAx}, ausencia de \path{native_decide} y dependencia exclusiva de axiomas est\'andar de Lean 4. El Teorema \#1181 cierra incondicionalmente la invariancia de los no cuadrados bajo el factor $2$ en $\mathbb{Z}/73\mathbb{Z}$ y bloquea $73 \mid G$ en el sector $\neg\operatorname{IsSquare}(N_* \bmod 73)$ de la Secci\'on 8.83; el cierre global del nivel triprimo $N_3$ y del problema $9/9$ con $\omega(E) \ge 4$ permanecen abiertos en el proyecto MILO.
+
+\end{document}
